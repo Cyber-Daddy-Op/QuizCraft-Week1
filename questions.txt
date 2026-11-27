@@ -1,0 +1,10 @@
+Capital of India|New Delhi
+Capital of France|Paris
+5+5|10
+Largest planet|Jupiter
+Python creator|Guido van Rossum
+Red planet|Mars
+12*2|24
+National animal of India|Tiger
+How many days in a week|7
+Sun rises in the east|Yes
