@@ -1,6 +1,13 @@
 import random
+from api import fetch_questions
 from models import Deck, QuizSession
-from storage import load_decks, load_progress, save_progress, record_player_result
+from storage import (
+    load_decks,
+    load_progress,
+    record_player_result,
+    save_deck_to_file,
+    save_progress,
+)
 
 OPTION_LABELS = ["A", "B", "C", "D", "E", "F"]
 
@@ -43,18 +50,68 @@ def play_round(deck, custom_questions=None, shuffle=True):
                 label = OPTION_LABELS[idx] if idx < len(OPTION_LABELS) else str(idx + 1)
                 print(f"  {label}) {opt}")
             user_ans = input("Your answer (A/B/C/D): ").strip()
+            upper_ans = user_ans.upper()
+            if upper_ans in OPTION_LABELS[: len(q.choices)]:
+                chosen_opt = q.choices[OPTION_LABELS.index(upper_ans)]
+                is_correct = q.check(user_ans) or q.check(chosen_opt)
+            else:
+                is_correct = q.check(user_ans)
+
+            if is_correct:
+                session.score += 1
+                print("Correct!")
+            else:
+                session.mistakes.append(q.text)
+                print(f"Wrong! Expected answer: {q.answer}")
         else:
             user_ans = input("Your answer: ").strip()
-
-        if session.record_answer(q, user_ans):
-            print("Correct!")
-        else:
-            print(f"Wrong! Expected answer: {q.answer}")
+            if session.record_answer(q, user_ans):
+                print("Correct!")
+            else:
+                print(f"Wrong! Expected answer: {q.answer}")
 
     result = session.get_result()
     pct = (result["score"] / result["total"]) * 100 if result["total"] else 0
     print(f"\nRound Complete! Score: {result['score']}/{result['total']} ({pct:.1f}%)")
     return result
+
+
+def play_online_quiz(decks, progress_data, player_name):
+    while True:
+        raw_amt = input("How many questions (5-10 recommended)? ").strip()
+        if raw_amt.isdigit() and 1 <= int(raw_amt) <= 50:
+            amount = int(raw_amt)
+            break
+        print("Please enter a valid number between 1 and 50.")
+
+    diff_input = input("Difficulty (easy / medium / hard / any): ").strip().lower()
+    difficulty = diff_input if diff_input in {"easy", "medium", "hard"} else None
+
+    questions = fetch_questions(amount=amount, difficulty=difficulty, timeout=10)
+    if not questions:
+        fallback_name = next(iter(decks), "local decks")
+        print(f"Could not load online questions. You can play offline using '{fallback_name}'.")
+        return None
+
+    deck_label = f"Online ({difficulty or 'any'})"
+    online_deck = Deck(deck_label, [])
+    online_deck.questions = questions
+
+    result = play_round(online_deck, custom_questions=questions, shuffle=False)
+    if result:
+        record_player_result(progress_data, player_name, result)
+        save_progress(progress_data)
+
+        save_ans = input("\nSave this online round as a deck in decks.json for offline play? (y/n): ").strip().lower()
+        if save_ans == "y":
+            default_name = f"Trivia_{difficulty or 'mixed'}_{len(questions)}q"
+            custom_name = input(f"Enter deck name [{default_name}]: ").strip() or default_name
+            saved_deck = save_deck_to_file(custom_name, questions, filepath="decks.json")
+            decks[saved_deck.name] = saved_deck
+            print(f"Saved '{saved_deck.name}' to decks.json!")
+            return saved_deck
+
+    return None
 
 
 def view_stats(progress_data, player_name):
@@ -120,11 +177,12 @@ def main():
         print(f"\n--- Main Menu (Player: {player_name} | Current Deck: {active_deck.name}) ---")
         print("1. Choose deck")
         print("2. Play")
-        print("3. View my stats")
-        print("4. Practise mistakes (Stretch)")
-        print("5. Quit")
+        print("3. Online quiz")
+        print("4. View my stats")
+        print("5. Practise mistakes (Stretch)")
+        print("6. Quit")
 
-        choice = input("Choose an option (1-5): ").strip()
+        choice = input("Choose an option (1-6): ").strip()
         if choice == "1":
             active_deck = choose_deck(decks)
         elif choice == "2":
@@ -133,15 +191,19 @@ def main():
                 record_player_result(progress_data, player_name, result)
                 save_progress(progress_data)
         elif choice == "3":
-            view_stats(progress_data, player_name)
+            saved = play_online_quiz(decks, progress_data, player_name)
+            if saved is not None:
+                active_deck = saved
         elif choice == "4":
-            practise_mistakes(decks, progress_data, player_name, active_deck)
+            view_stats(progress_data, player_name)
         elif choice == "5":
+            practise_mistakes(decks, progress_data, player_name, active_deck)
+        elif choice == "6":
             save_progress(progress_data)
             print("Progress saved. Goodbye!")
             break
         else:
-            print("Invalid choice. Please enter 1 to 5.")
+            print("Invalid choice. Please enter 1 to 6.")
 
 
 if __name__ == "__main__":

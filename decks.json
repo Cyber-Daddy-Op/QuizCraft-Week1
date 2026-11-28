@@ -1,48 +1,76 @@
 {
-  "DSA": [
+  "Default General Trivia": [
     {
-      "text": "What is the time complexity of binary search in a sorted array?",
+      "text": "What is the capital of France?",
+      "answer": "Paris",
       "choices": [
-        "O(n)",
-        "O(log n)",
-        "O(n log n)",
-        "O(1)"
-      ],
-      "answer": "B"
+        "London",
+        "Berlin",
+        "Paris",
+        "Rome"
+      ]
     },
     {
-      "text": "Which data structure follows LIFO order?",
-      "answer": "stack"
-    },
-    {
-      "text": "Which traversal visits left subtree, root, then right subtree in a binary tree?",
+      "text": "Which planet is known as the Red Planet?",
+      "answer": "Mars",
       "choices": [
-        "Preorder",
-        "Inorder",
-        "Postorder",
-        "Level order"
-      ],
-      "answer": "B"
+        "Earth",
+        "Mars",
+        "Venus",
+        "Jupiter"
+      ]
     }
   ],
-  "Python": [
+  "Raj": [
     {
-      "text": "Which keyword is used to define a function in Python?",
+      "text": "What does VR stand for?",
+      "answer": "Virtual Reality",
       "choices": [
-        "func",
-        "def",
-        "function",
-        "lambda"
-      ],
-      "answer": "B"
+        "Very Real",
+        "Visual Recognition",
+        "Virtual Reality",
+        "Voice Recognition"
+      ]
     },
     {
-      "text": "Which data type is immutable in Python: list or tuple?",
-      "answer": "tuple"
+      "text": "How many times do you fight Gilgamesh in \"Final Fantasy 5\"?",
+      "answer": "6",
+      "choices": [
+        "5",
+        "6",
+        "4",
+        "3"
+      ]
     },
     {
-      "text": "What does len({'a': 1, 'b': 2}) return?",
-      "answer": "2"
+      "text": "Which one of the following rhythm games was made by Harmonix?",
+      "answer": "Rock Band",
+      "choices": [
+        "Meat Beat Mania",
+        "Rock Band",
+        "Guitar Hero Live",
+        "Dance Dance Revolution"
+      ]
+    },
+    {
+      "text": "What was the first Disney movie to use CGI?",
+      "answer": "The Black Cauldron",
+      "choices": [
+        "Tron",
+        "Fantasia",
+        "Toy Story",
+        "The Black Cauldron"
+      ]
+    },
+    {
+      "text": "What is the name of Funny Valentine's stand in Jojo's Bizarre Adventure Part 7, Steel Ball Run?",
+      "answer": "Dirty Deeds Done Dirt Cheap",
+      "choices": [
+        "God Bless The USA",
+        "Dirty Deeds Done Dirt Cheap",
+        "Civil War",
+        "Filthy Acts Done For A Reasonable Price"
+      ]
     }
   ]
 }
