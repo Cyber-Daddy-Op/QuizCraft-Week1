@@ -1,0 +1,24 @@
+{
+  "2": {
+    "history": [
+      {
+        "deck": "DSA",
+        "score": 0,
+        "total": 3,
+        "date": "2026-11-28T03:21:43.803499",
+        "mistakes": [
+          "What is the time complexity of binary search in a sorted array?",
+          "Which data structure follows LIFO order?",
+          "Which traversal visits left subtree, root, then right subtree in a binary tree?"
+        ]
+      }
+    ],
+    "mistakes": {
+      "DSA": [
+        "What is the time complexity of binary search in a sorted array?",
+        "Which data structure follows LIFO order?",
+        "Which traversal visits left subtree, root, then right subtree in a binary tree?"
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "DSA": [
+    {
+      "text": "What is the time complexity of binary search in a sorted array?",
+      "choices": [
+        "O(n)",
+        "O(log n)",
+        "O(n log n)",
+        "O(1)"
+      ],
+      "answer": "B"
+    },
+    {
+      "text": "Which data structure follows LIFO order?",
+      "answer": "stack"
+    },
+    {
+      "text": "Which traversal visits left subtree, root, then right subtree in a binary tree?",
+      "choices": [
+        "Preorder",
+        "Inorder",
+        "Postorder",
+        "Level order"
+      ],
+      "answer": "B"
+    }
+  ],
+  "Python": [
+    {
+      "text": "Which keyword is used to define a function in Python?",
+      "choices": [
+        "func",
+        "def",
+        "function",
+        "lambda"
+      ],
+      "answer": "B"
+    },
+    {
+      "text": "Which data type is immutable in Python: list or tuple?",
+      "answer": "tuple"
+    },
+    {
+      "text": "What does len({'a': 1, 'b': 2}) return?",
+      "answer": "2"
+    }
+  ]
+}
