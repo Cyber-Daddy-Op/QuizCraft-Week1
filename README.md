@@ -1,18 +1,17 @@
-# QuizCraft — Week 1: Terminal Quiz from a Text File
+# QuizCraft
 
-A Python terminal quiz game built for Week 1 of the QuizCraft virtual internship. It loads questions from a text file, shuffles them, lets the user pick how many questions to answer, tracks score and percentage, lists missed questions, and supports replaying.
+A Python terminal quiz application built for the SkillMe internship.
 
-## Features
-- Loads `question|answer` entries from `questions.txt` via `load_questions()`
-- Skips blank or malformed lines (with a warning when `|` is missing)
-- Case-insensitive and whitespace-trimmed answer matching via `ask_question()`
-- Supports multiple comma-separated accepted answers
-- Shuffles questions and lets the user choose the question count
-- Displays final score, percentage, missed questions, and a `Play again? (y/n)` loop
+## Week 1: Terminal Quiz from a Text File
+- Loads question-answer pairs from `questions.txt`
+- Supports case-insensitive and whitespace-normalized answer matching
+- Shuffles questions, lets players pick question count, and shows score percentage with wrong-answer review and replay
 
-## Files
-- `quiz.py` — Main quiz application
-- `questions.txt` — Sample question bank (`question|answer` per line)
-
-## How to Run
-python quiz.py
+## Week 2: Decks, Classes and Saved Progress
+- Organizes questions into decks (`DSA`, `Python`) in `decks.json` with typed and multiple-choice (`A/B/C/D`) questions
+- Structured into modular files:
+  - `models.py`: `Question`, `Deck`, and `QuizSession` classes
+  - `storage.py`: JSON loading and saving for `decks.json` and `progress.json`
+  - `main.py`: Main menu (`Choose deck`, `Play`, `View my stats`, `Practise mistakes`, `Quit`)
+- Persists player attempts, best scores per deck, and mistake practice history across sessions in `progress.json`
+- 
