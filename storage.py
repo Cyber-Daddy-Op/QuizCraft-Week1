@@ -1,94 +1,105 @@
 import json
-from models import Deck
+import os
+import random
 
-def load_decks(filepath="decks.json"):
-    try:
-        with open(filepath, "r", encoding="utf-8") as f:
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_PROGRESS_FILE = os.path.join(BASE_DIR, "progress.json")
+
+SAMPLE_DECKS = {
+    "python_basics": [
+        {
+            "question": "Which keyword is used to define a function in Python?",
+            "options": ["def", "func", "function", "define"],
+            "answer": "def",
+            "type": "mcq",
+        },
+        {
+            "question": "What does len([1, 2, 3]) return?",
+            "options": [],
+            "answer": "3",
+            "type": "text",
+        },
+        {
+            "question": "Which data type is immutable in Python: list or tuple?",
+            "options": ["tuple", "list"],
+            "answer": "tuple",
+            "type": "mcq",
+        },
+    ],
+    "cyber_basics": [
+        {
+            "question": "Which port is default for HTTP?",
+            "options": ["80", "443", "22", "21"],
+            "answer": "80",
+            "type": "mcq",
+        },
+        {
+            "question": "What does SQL stand for?",
+            "options": [],
+            "answer": "Structured Query Language",
+            "type": "text",
+        },
+    ],
+}
+
+
+def load_deck(deck_name: str, shuffle: bool = False):
+    if deck_name not in SAMPLE_DECKS:
+        raise KeyError(f"Unknown deck: {deck_name}")
+    questions = [dict(q, options=list(q.get("options", []))) for q in SAMPLE_DECKS[deck_name]]
+    if shuffle:
+        random.shuffle(questions)
+    return questions
+
+
+def normalize_answer(text: str) -> str:
+    return " ".join((text or "").strip().lower().split())
+
+
+def is_answer_correct(user_answer: str, correct_answer: str) -> bool:
+    return normalize_answer(user_answer) == normalize_answer(correct_answer)
+
+
+def load_progress(filepath: str = DEFAULT_PROGRESS_FILE):
+    if not os.path.exists(filepath):
+        return []
+    with open(filepath, "r", encoding="utf-8") as f:
+        try:
             data = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        data = {}
-    
-    # If the file is empty or lacks a default deck, let's seed one
-    if not data:
-        data = {
-            "Default General Trivia": [
-                {"text": "What is the capital of France?", "answer": "Paris", "choices": ["London", "Berlin", "Paris", "Rome"]},
-                {"text": "Which planet is known as the Red Planet?", "answer": "Mars", "choices": ["Earth", "Mars", "Venus", "Jupiter"]}
-            ]
-        }
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
+            return data if isinstance(data, list) else []
+        except json.JSONDecodeError:
+            return []
 
-    decks = {}
-    for name, questions_list in data.items():
-        decks[name] = Deck(name, questions_list)
-    return decks
 
-def load_progress(filepath="progress.json"):
-    try:
-        with open(filepath, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return {}
-
-def save_progress(progress_data, filepath="progress.json"):
+def save_attempt(player: str, deck: str, score: int, total: int, filepath: str = DEFAULT_PROGRESS_FILE):
+    records = load_progress(filepath)
+    records.append({
+        "player": (player or "Player").strip() or "Player",
+        "deck": deck,
+        "score": int(score),
+        "total": int(total),
+    })
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(progress_data, f, indent=2, ensure_ascii=False)
+        json.dump(records, f, indent=2)
+    return records
 
-def record_player_result(progress_data, player_name, result):
-    player_key = player_name.strip()
-    if player_key not in progress_data:
-        progress_data[player_key] = {"history": [], "mistakes": {}}
-    
-    # Update history
-    progress_data[player_key]["history"].append(result)
-    
-    # Update mistakes tracking for mistakes practice if needed
-    deck_name = result["deck"]
-    if "mistakes" not in progress_data[player_key]:
-        progress_data[player_key]["mistakes"] = {}
-    
-    # In a real scenario, you can populate individual missed question strings
-    # This is a stub placeholder setup for the dictionary
-    if deck_name not in progress_data[player_key]["mistakes"]:
-        progress_data[player_key]["mistakes"][deck_name] = []
 
-def save_deck_to_file(deck_name, questions, filepath="decks.json"):
-    try:
-        with open(filepath, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        data = {}
-
-    serialized = []
-    for q in questions:
-        entry = {"text": q.text, "answer": q.answer}
-        if q.choices:
-            entry["choices"] = q.choices
-        serialized.append(entry)
-
-    final_name = deck_name.strip() or "Online Deck"
-    if final_name in data:
-        idx = 2
-        while f"{final_name} ({idx})" in data:
-            idx += 1
-        final_name = f"{final_name} ({idx})"
-
-    data[final_name] = serialized
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
-    return Deck(final_name, serialized)
-
-# Correcting the syntax typo in main.py
-with open('main.py', 'r', encoding='utf-8') as f:
-    content = f.read()
-
-fixed_content = content.replace(
-    "deck_label = f\"Online ({difficulty or 'any' defense})\"",
-    "deck_label = f\"Online ({difficulty or 'any'})\""
-)
-
-with open('main.py', 'w', encoding='utf-8') as f:
-    f.write(fixed_content)
-
+def summarize_stats(filepath: str = DEFAULT_PROGRESS_FILE):
+    records = load_progress(filepath)
+    summary = {}
+    for rec in records:
+        name = rec.get("player", "Player")
+        score = int(rec.get("score", 0))
+        total = int(rec.get("total", 0))
+        if name not in summary:
+            summary[name] = {
+                "player": name,
+                "attempts": 0,
+                "best_score": 0,
+                "best_total": total,
+            }
+        summary[name]["attempts"] += 1
+        if score >= summary[name]["best_score"]:
+            summary[name]["best_score"] = score
+            summary[name]["best_total"] = total
+    return list(summary.values())

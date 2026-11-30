@@ -1,26 +1,14 @@
-{
-  "B": {
-    "history": [
-      {
-        "deck": "Default General Trivia",
-        "score": 0,
-        "total": 2
-      }
-    ],
-    "mistakes": {
-      "Default General Trivia": []
-    }
+[
+  {
+    "player": "Rohit",
+    "deck": "python_basics",
+    "score": 3,
+    "total": 3
   },
-  "Raj": {
-    "history": [
-      {
-        "deck": "Online (easy)",
-        "score": 1,
-        "total": 5
-      }
-    ],
-    "mistakes": {
-      "Online (easy)": []
-    }
+  {
+    "player": "Rohit",
+    "deck": "python_basics",
+    "score": 3,
+    "total": 3
   }
-}
+]
