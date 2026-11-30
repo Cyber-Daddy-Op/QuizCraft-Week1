@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Stats - QuizCraft</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">← Back to Home</a>
+    </div>
+
+    <div class="card">
+      <h1>Player Performance Stats 📊</h1>
+      <p>Tracking the highest personal scores attained by each active profile:</p>
+
+      {% if stats %}
+        <table style="margin-top: 16px;">
+          <thead>
+            <tr>
+              <th>Player Profile</th>
+              <th>Total Attempts</th>
+              <th style="text-align: right;">Best Record</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in stats %}
+              <tr>
+                <td><strong>{{ s.player }}</strong></td>
+                <td>{{ s.attempts }}</td>
+                <td style="text-align: right; font-weight: bold; color: #2563eb;">
+                  {{ s.best_score }} / {{ s.best_total }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div style="text-align: center; padding: 24px; color: #6b7280;">
+          <p>No records found yet. Try playing a deck first!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
