@@ -1,1 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playing - QuizCraft</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 14px;">← Exit to Menu</a>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <small style="font-weight: bold; color: #4b5563;">Deck: {{ deck | title }}</small>
+        <small style="font-weight: bold; color: #4b5563;">Player: {{ player_name }}</small>
+      </div>
+
+      <div style="background: #e2e8f0; border-radius: 9999px; height: 8px; margin-bottom: 16px; overflow: hidden;">
+        <div style="background: #2563eb; width: {{ (q_number / total_questions) * 100 }}%; height: 100%;"></div>
+      </div>
+
+      <h2>Question {{ q_number }} of {{ total_questions }}</h2>
+      <p style="font-size: 18px; margin-bottom: 20px;">{{ question.question }}</p>
+
+      <form action="" method="POST">
+        {% if question.type == 'mcq' or question.options %}
+          <div style="margin-bottom: 16px;">
+            {% for option in question.options %}
+              <label class="option-item">
+                <input type="radio" name="answer" value="{{ option }}" required>
+                <span>{{ option }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <label for="text-answer">Your Answer:</label>
+          <input type="text" id="text-answer" name="answer" autocomplete="off" placeholder="Type your answer here..." required>
+        {% endif %}
+
+        <button type="submit" class="btn" style="width: 100%;">Submit Answer & Continue →</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
 
