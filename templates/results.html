@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results - QuizCraft</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="card" style="text-align: center;">
+      <h1>🎉 Match Complete!</h1>
+      <p style="font-size: 18px;">Great efforts, <strong>{{ player_name }}</strong>!</p>
+
+      <div style="margin: 24px 0;">
+        <span style="font-size: 48px; font-weight: bold; color: #2563eb;">{{ score }}</span>
+        <span style="font-size: 24px; color: #6b7280;"> / {{ total }}</span>
+        <p style="margin-top: 8px; font-weight: bold; color: #10b981;">
+          Accuracy: {{ ((score / total) * 100) | round(1) }}%
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <a href="{{ url_for('index') }}" class="btn">Back to Main Menu</a>
+        <a href="{{ url_for('stats') }}" class="btn btn-secondary">View Leaderboards</a>
+      </div>
+    </div>
+
+    {% if mistakes %}
+      <div class="card">
+        <h2 style="color: #dc2626;">Mistake Breakdown</h2>
+        <p>Review the errors to learn and perfect your next run:</p>
+        {% for m in mistakes %}
+          <div class="mistake-box">
+            <p style="margin-top: 0; font-weight: bold;">Question: {{ m.question }}</p>
+            <p style="margin: 4px 0; color: #dc2626;">Your Answer: <em>{{ m.your_answer }}</em></p>
+            <p style="margin: 4px 0; color: #16a34a;">Correct Answer: <strong>{{ m.correct_answer }}</strong></p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="background: #ecfdf5; border: 1px solid #10b981;">
+        <h2 style="color: #047857; margin-bottom: 4px;">Flawless Run! 🏆</h2>
+        <p style="color: #065f46; margin: 0;">You didn't make single mistake. Splendid performance!</p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
