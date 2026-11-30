@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizCraft Web</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <div class="nav-links">
+      <a class="btn btn-secondary" href="{{ url_for('index') }}">Home</a>
+      <a class="btn btn-secondary" href="{{ url_for('stats') }}">Stats</a>
+    </div>
+
+    <div class="card">
+      <h1>QuizCraft Web Quiz</h1>
+      <p>Choose a deck below to start playing in your browser.</p>
+
+      <label for="playerInput">Your Name (optional)</label>
+      <input type="text" id="playerInput" placeholder="Enter your name (default: Player)" />
+
+      <h2>Decks</h2>
+      {% for deck in decks %}
+      <div class="option-item">
+        <a class="btn deck-link" data-base-url="{{ url_for('play', deck=deck, start=1) }}" href="{{ url_for('play', deck=deck, start=1) }}">
+          Play {{ deck.replace('_', ' ').title() }}
+        </a>
+      </div>
+      {% endfor %}
+
+      <div class="option-item">
+        <a class="btn deck-link" data-base-url="{{ url_for('play', deck='online_api', start=1) }}" href="{{ url_for('play', deck='online_api', start=1) }}">
+          Play Online Quiz (Open Trivia DB)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const playerInput = document.getElementById("playerInput");
+    document.querySelectorAll(".deck-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const name = encodeURIComponent(playerInput.value.trim() || "Player");
+        const base = link.getAttribute("data-base-url");
+        const sep = base.includes("?") ? "&" : "?";
+        window.location.href = `${base}${sep}player=${name}`;
+      });
+    });
+  </script>
+</body>
+</html>
